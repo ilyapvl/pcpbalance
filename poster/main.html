@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Балансировочный стенд</title>
+    <style>
+        @page {
+            size: A3;
+            margin: 0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            width: 297mm;
+            height: 420mm;
+            background: #0a0a16;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poster-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(102, 51, 255, 0.1) 0%, transparent 50%),
+                linear-gradient(135deg, #0a0a16 0%, #0f172a 50%, #1a0a2e 100%);
+            z-index: 1;
+        }
+
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(100, 150, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(100, 150, 255, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .poster-container {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            height: 100%;
+            padding: 20mm;
+            display: grid;
+            grid-template-columns: 1.2fr 1.8fr;
+            grid-template-rows: auto 1fr auto;
+            gap: 15mm;
+            grid-template-areas:
+                "header header"
+                "left images"
+                "footer footer";
+        }
+
+        .header {
+            grid-area: header;
+            border-bottom: 2px solid #00d4ff;
+            padding-bottom: 8mm;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .header-left {
+            flex: 1;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #00d4ff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 4mm;
+            font-weight: 600;
+        }
+
+        .title {
+            font-size: 72px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #00d4ff, #9966ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+            margin-bottom: 2mm;
+        }
+
+        .title-description {
+            font-size: 18px;
+            color: #ccccff;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+
+        .qr-header {
+            width: 55mm;
+            height: 55mm;
+            margin-bottom: 5mm;
+        }
+
+        .left-column {
+            grid-area: left;
+            display: flex;
+            flex-direction: column;
+            gap: 12mm;
+        }
+
+        .section {
+            background: rgba(20, 30, 60, 0.7);
+            border-radius: 4px;
+            padding: 6mm;
+            border-left: 4px solid #00d4ff;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #00d4ff;
+            margin-bottom: 4mm;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .team-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4mm;
+        }
+
+        .team-member {
+            padding-bottom: 3mm;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .member-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 1mm;
+        }
+
+        .member-details {
+            font-size: 14px;
+            color: #ccccff;
+            line-height: 1.5;
+        }
+
+        .member-telegram {
+            font-size: 13px;
+            color: #00d4ff;
+            margin-top: 1mm;
+            font-style: italic;
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 3mm;
+        }
+
+        .component {
+            font-size: 13px;
+            padding: 3mm;
+            background: rgba(30, 40, 80, 0.5);
+            border-radius: 2px;
+            color: #b0b0ff;
+            border: 1px solid rgba(102, 51, 255, 0.3);
+        }
+
+        .images-column {
+            grid-area: images;
+            display: flex;
+            flex-direction: column;
+            gap: 8mm;
+        }
+
+        .image-container {
+            background: rgba(10, 20, 40, 0.8);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 16/9;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, #1a1a2e, #16213e);
+        }
+
+        .image-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: #00d4ff;
+            padding: 3mm;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .footer {
+            grid-area: footer;
+            border-top: 1px solid rgba(0, 212, 255, 0.3);
+            padding-top: 8mm;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .principle-box {
+            flex: 1;
+            background: rgba(20, 30, 80, 0.7);
+            border-radius: 4px;
+            padding: 6mm;
+            border-left: 4px solid #9966ff;
+            margin-right: 15mm;
+        }
+
+        .principle-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #ccccff;
+            text-align: justify;
+        }
+
+        .qr-footer {
+            width: 55mm;
+            height: 55mm;
+        }
+
+        .qr-code {
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(45deg, #00d4ff, #9966ff),
+                repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(255,255,255,0.1) 5px, rgba(255,255,255,0.1) 10px);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid rgba(0, 212, 255, 0.5);
+        }
+
+        .qr-code img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+
+        .accent-circle {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 2;
+            filter: blur(40px);
+            opacity: 0.3;
+        }
+
+        .accent-1 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #00d4ff, transparent);
+            top: 10%;
+            right: 10%;
+        }
+
+        .accent-2 {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, #9966ff, transparent);
+            bottom: 10%;
+            left: 10%;
+        }
+
+        @media screen {
+            body {
+                margin: 20px auto;
+                border: 1px solid #333;
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        @media print {
+            body {
+                width: 297mm;
+                height: 420mm;
+                margin: 0;
+                padding: 0;
+                border: none;
+            }
+            
+            .section {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="poster-bg"></div>
+    <div class="grid-overlay"></div>
+    <div class="accent-circle accent-1"></div>
+    <div class="accent-circle accent-2"></div>
+
+    <div class="poster-container">
+        <header class="header">
+            <div class="header-left">
+                <div class="subtitle">Практикум цифрового производства • Осень 2025</div>
+                <h1 class="title">Балансировочный стенд</h1>
+                <p class="title-description">
+                    Устройство для определения вектора дисбаланса ротора с помощью акселерометров 
+                    и системы обработки данных в реальном времени
+                </p>
+            </div>
+            <div class="qr-header">
+                <div class="qr-code">
+                    <img src="c1.svg" alt="QR Code">
+                </div>
+            </div>
+        </header>
+
+        <section class="left-column">
+            <div class="section">
+                <h2 class="section-title">Команда проекта</h2>
+                <div class="team-list">
+                    <div class="team-member">
+                        <div class="member-name">Илья Павленко</div>
+                        <div class="member-details">Б01-401 • Руководитель проекта, конструктор</div>
+                        <div class="member-telegram">@ilyapvl</div>
+                    </div>
+                    <div class="team-member">
+                        <div class="member-name">Данияр Шарафутдинов</div>
+                        <div class="member-details">Б01-406 • Программист</div>
+                        <div class="member-telegram">@cream_soda_faygo</div>
+                    </div>
+                    <div class="team-member">
+                        <div class="member-name">Микаил Пирахмаев</div>
+                        <div class="member-details">Б01-401 • SMM</div>
+                        <div class="member-telegram">@miptman</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">Компоненты системы</h2>
+                <div class="components-grid">
+                    <div class="component">Arduino Nano V3.0</div>
+                    <div class="component">2 × GY-291 (ADXL345)</div>
+                    <div class="component">Мотор RS550 21V</div>
+                    <div class="component">датчик AS5600</div>
+                    <div class="component">Пластиковые опоры</div>
+                    <div class="component">Металлические пружины</div>
+                    <div class="component">Подшипники и валы</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="images-column">
+            <div class="image-container">
+                <div class="image-placeholder">
+                    <div style="text-align: center; color: #00d4ff; padding: 20px;">
+                        <img src="img1.jpg" alt="img1">
+                    </div>
+                </div>
+                <div class="image-label">Вид стенда сбоку • Конструкция опор</div>
+            </div>
+
+            <div class="image-container">
+                <div class="image-placeholder">
+                    <div style="text-align: center; color: #9966ff; padding: 20px;">
+                        <img src="img2.jpg" alt="img2">
+                    </div>
+                </div>
+                <div class="image-label">Вид сверху • Расположение датчиков</div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div class="principle-box">
+                <h2 class="section-title">Принцип работы</h2>
+                <p class="principle-text">
+                    Устройство определяет дисбаланс вращающихся деталей путём измерения вибрации 
+                    на определённой скорости вращения. Деталь устанавливается на вал станка, 
+                    вращается с заданной скоростью, акселерометры фиксируют вибрацию, 
+                    данные анализируются для определения величины и направления дисбаланса.
+                    Система использует два акселерометра для точного вычисления вектора 
+                    дисбаланса в реальном времени.
+                </p>
+            </div>
+            
+            <div class="qr-footer">
+                <div class="qr-code">
+                    <img src="c2.svg" alt="QR Code">
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
